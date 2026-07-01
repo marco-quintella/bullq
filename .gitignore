@@ -1,0 +1,9 @@
+# App repos are cloned alongside — tracked in their own remotes
+chat-bullq-api/
+chat-bullq-web/
+chat-bullq-mcp/
+
+.DS_Store
+*.log
+.env
+.env.local

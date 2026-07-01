@@ -1,0 +1,41 @@
+# Local infrastructure for BullQ development.
+# App services run on the host (yarn start:dev in each subfolder); this file
+# only provides PostgreSQL and Redis matching chat-bullq-api/.env.example.
+#
+# Usage:
+#   docker compose up -d
+#   cd chat-bullq-api && cp .env.example .env && yarn prisma migrate dev
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: bullq-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: bravy
+      POSTGRES_PASSWORD: bravy123
+      POSTGRES_DB: chat_bullq
+    ports:
+      - '5432:5432'
+    volumes:
+      - bullq_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U bravy -d chat_bullq']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7
+    container_name: bullq-redis
+    restart: unless-stopped
+    ports:
+      - '6379:6379'
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  bullq_postgres_data:
